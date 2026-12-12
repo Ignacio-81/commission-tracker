@@ -1,0 +1,133 @@
+{
+  "updatedAt": "2026-12-12T12:00:42.060Z",
+  "updatedEpoch": 1797076842,
+  "amountUSD": 3450,
+  "topRates": [
+    {
+      "name": "Binance P2P",
+      "rate": 1752.05
+    },
+    {
+      "name": "Belo",
+      "rate": 1742.06
+    },
+    {
+      "name": "Takenos",
+      "rate": 1735
+    }
+  ],
+  "bestRoute": {
+    "name": "Banco en USD → GrabrFi → USDT (GrabrFi) → ARS (Binance P2P)",
+    "finalARS": 6012597.59,
+    "effectiveRate": 1742.78
+  },
+  "errors": [],
+  "wallets": [
+    {
+      "id": "binance",
+      "name": "Binance P2P",
+      "value": "$1.752,05",
+      "ok": true
+    },
+    {
+      "id": "belo",
+      "name": "Belo",
+      "value": "$1.742,06",
+      "ok": true
+    },
+    {
+      "id": "takenos",
+      "name": "Takenos",
+      "value": "$1.735,00",
+      "ok": true
+    },
+    {
+      "id": "astropay",
+      "name": "AstroPay",
+      "value": "$1.733,49",
+      "ok": true
+    },
+    {
+      "id": "santander",
+      "name": "Santander (MEP)",
+      "value": "$1.662,52",
+      "ok": true
+    }
+  ],
+  "routes": [
+    {
+      "wallets": [
+        "binance"
+      ],
+      "name": "Banco en USD → GrabrFi → USDT (GrabrFi) → Binance P2P",
+      "total": "$6.012.598"
+    },
+    {
+      "wallets": [
+        "belo"
+      ],
+      "name": "Banco en USD → GrabrFi → Belo",
+      "total": "$5.987.471"
+    },
+    {
+      "wallets": [
+        "takenos"
+      ],
+      "name": "Banco en USD → Takenos",
+      "total": "$5.985.750"
+    },
+    {
+      "wallets": [
+        "astropay"
+      ],
+      "name": "Banco en USD → GrabrFi → USDT (GrabrFi) → AstroPay",
+      "total": "$5.948.914"
+    },
+    {
+      "wallets": [
+        "belo"
+      ],
+      "name": "Banco en USD → Payoneer → Belo",
+      "total": "$5.942.177"
+    }
+  ],
+  "display": {
+    "rows": [
+      {
+        "rank": "1",
+        "name": "Binance P2P",
+        "value": "$1.752,05",
+        "error": false,
+        "isError": 0,
+        "best": true,
+        "isBest": 1
+      },
+      {
+        "rank": "2",
+        "name": "Belo",
+        "value": "$1.742,06",
+        "error": false,
+        "isError": 0,
+        "best": false,
+        "isBest": 0
+      },
+      {
+        "rank": "3",
+        "name": "Takenos",
+        "value": "$1.735,00",
+        "error": false,
+        "isError": 0,
+        "best": false,
+        "isBest": 0
+      }
+    ],
+    "status": "",
+    "hasError": false,
+    "hasErrorNum": 0,
+    "updatedTime": "09:00",
+    "header": "Act. 09:00",
+    "routeName": "Banco en USD → GrabrFi → USDT (GrabrFi) → Binance P2P",
+    "routeTotal": "$6.012.598",
+    "routeCaption": "por US$ 3.450"
+  }
+}
