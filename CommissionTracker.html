@@ -20,7 +20,7 @@
     --secondary:222 47% 14%; --muted:222 47% 14%; --muted-foreground:215 20% 55%;
     --accent:173 80% 50%; --destructive:0 72% 51%; --success:142 76% 45%; --warning:45 93% 55%;
     --mercury:217 91% 60%; --astropay:280 70% 55%; --belo:45 100% 50%; --payoneer:24 100% 50%;
-    --grabrfi:173 70% 50%; --santander:0 75% 55%; --takenos:150 65% 45%;
+    --grabrfi:173 70% 50%; --santander:0 75% 55%; --takenos:150 65% 45%; --blue:199 89% 48%;
     --border:222 47% 18%; --input:222 47% 14%; --ring:173 80% 50%; --radius:0.75rem;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -341,11 +341,11 @@ const FEE_FIELDS=[
 const SELECTABLE_WALLETS=[
   {id:'astropay',label:'AstroPay',tone:'var(--astropay)'},{id:'belo',label:'Belo',tone:'var(--belo)'},
   {id:'takenos',label:'Takenos',tone:'var(--takenos)'},{id:'santander',label:'Santander',tone:'var(--santander)'},
-  {id:'binance',label:'Binance P2P',tone:'38 92% 50%'}
+  {id:'binance',label:'Binance P2P',tone:'38 92% 50%'},{id:'blue',label:'Dólar Blue',tone:'var(--blue)'}
 ];
 // Billetera de destino de cada ruta (R2 y R3 liquidan en Belo)
 const ROUTE_WALLET={astropay:'astropay',payoneer:'belo',grabrfi:'belo',santander:'santander',binance:'binance',takenos:'takenos'};
-let enabled={astropay:true,belo:true,takenos:true,santander:true,binance:true};
+let enabled={astropay:true,belo:true,takenos:true,santander:true,binance:true,blue:true};
 try{const s=JSON.parse(localStorage.getItem('enabledWallets.v1')||'{}');
   SELECTABLE_WALLETS.forEach(w=>{if(typeof s[w.id]==='boolean')enabled[w.id]=s[w.id];});}catch(e){}
 function toggleWallet(id){
@@ -409,11 +409,12 @@ function missingRates(){
   if(enabled.binance&&config.binanceUsdtToArs==null)m.push('Binance P2P');
   if(enabled.takenos&&config.takenosUsdToArs==null)m.push('Takenos');
   if(enabled.santander&&rates.mep==null)m.push('Dólar MEP (Santander)');
+  if(enabled.blue&&rates.blue==null)m.push('Dólar Blue');
   return m;
 }
 
 /* ---------- Live rates ---------- */
-let rates={belo:null,astropay:null,binance:null,mep:null,ccl:null,cripto:null,payoneer:null,grabrfi:null,santander:null,takenos:null};
+let rates={belo:null,astropay:null,binance:null,mep:null,ccl:null,cripto:null,payoneer:null,grabrfi:null,santander:null,takenos:null,blue:null,blueSource:null};
 let lastRefresh=null, isLoading=false, fetchFailed=false;
 
 async function fetchJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json();}
@@ -446,12 +447,19 @@ async function refreshData(){
     const ccl=dolar?.ccl?.al30?.['24hs']?.price??null;
     const cripto=dolarCripto?.compra??null;
     const tiendaCryptoRate=tiendacrypto?.totalBid||tiendacrypto?.bid||null;
+    const criptoYaBlue=typeof dolar?.blue?.bid==='number'&&dolar.blue.bid>0?dolar.blue.bid:null;
+    let blue=criptoYaBlue, blueSource=criptoYaBlue!=null?'CriptoYa (bid)':null;
+    if(blue==null){
+      const dolarBlue=await fetchJSON('https://dolarapi.com/v1/dolares/blue').catch(()=>null);
+      if(typeof dolarBlue?.compra==='number'&&dolarBlue.compra>0){blue=dolarBlue.compra;blueSource='DolarApi (compra)';}
+    }
     rates.mep=mep; rates.ccl=ccl; rates.cripto=cripto;
     rates.astropay=astro?(astro.totalBid||astro.bid||null):null;
     rates.belo=belo?(belo.totalBid||belo.bid||null):null;
     rates.binance=binance?(binance.totalBid||binance.bid||null):null;
     rates.payoneer=ccl?ccl*0.99:null;
     rates.grabrfi=mep; rates.santander=mep; rates.takenos=tiendaCryptoRate||cripto||mep||null;
+    rates.blue=blue; rates.blueSource=blueSource;
     applyLiveRates();
     saveConfig();
     lastRefresh=new Date();
@@ -468,7 +476,7 @@ async function refreshData(){
 /* ---------- Wallets ---------- */
 // Solo las billeteras seleccionadas y los intermediarios que llevan a alguna de ellas.
 function wallets(){
-  const e=enabled, need={mercury:Object.values(e).some(Boolean),payoneer:e.belo,grabrfi:e.belo||e.astropay||e.binance,
+  const e=enabled, need={mercury:e.astropay||e.belo||e.binance||e.takenos||e.santander,payoneer:e.belo,grabrfi:e.belo||e.astropay||e.binance,
     astropay:e.astropay,belo:e.belo,santander:e.santander,takenos:e.takenos};
   return allWallets().filter(w=>need[w.slug]);
 }
@@ -591,7 +599,8 @@ function renderRateCards(){
     {id:'belo',name:'Belo',rate:config.beloUsdtToArs,man:isMan('beloUsdtToArs'),tone:'--belo'},
     {id:'binance',name:'Binance P2P',rate:config.binanceUsdtToArs,man:isMan('binanceUsdtToArs'),tone:'--grabrfi'},
     {id:'santander',name:'Santander (MEP)',rate:rates.santander,man:false,tone:'--santander'},
-    {id:'takenos',name:'Takenos (est. dólar cripto)',rate:config.takenosUsdToArs,man:isMan('takenosUsdToArs'),tone:'--takenos'}
+    {id:'takenos',name:'Takenos (est. dólar cripto)',rate:config.takenosUsdToArs,man:isMan('takenosUsdToArs'),tone:'--takenos'},
+    {id:'blue',name:'Dólar Blue',rate:rates.blue,man:false,tone:'--blue',sub:rates.blueSource||'CriptoYa (bid)'}
   ].filter(d=>enabled[d.id]);
   document.getElementById('rateCards').style.display=data.length?'':'none';
   data.sort((a,b)=>(b.rate||0)-(a.rate||0)); // de mayor a menor tasa
@@ -600,7 +609,7 @@ function renderRateCards(){
       <div class="top"><span class="lbl">${d.name}</span>
         ${d.man?'<span class="badge man">Manual</span>':(d.rate?'<span class="badge up">en vivo</span>':'<span class="badge" style="color:hsl(var(--destructive))">error</span>')}</div>
       <div class="val">${d.rate?'$'+fmtRate(d.rate):ERR('Error: sin tasa en vivo')}</div>
-      <div class="sub">1 USD → ARS</div>
+      <div class="sub">1 USD → ARS${d.sub?' · '+d.sub:''}</div>
     </div>`).join('');
 }
 function stepLine(s){
@@ -756,14 +765,14 @@ function renderAll(){
 // Retención por antigüedad: últimos 60 días (antes: tope de 5000 puntos ≈ 17 días).
 // Para el gráfico se promedia por intervalos (≤ ~400 puntos). Misma lógica que lib/history.ts.
 const HIST_DAYS=60, HIST_WIN=HIST_DAYS*864e5, HIST_SPACING=4*60e3, HIST_HARD_MAX=20000;
-const HIST_KEYS=['belo','binance','mep','takenos'];
+const HIST_KEYS=['belo','binance','mep','takenos','blue'];
 function readHistory(){
   try{const h=JSON.parse(localStorage.getItem('history.v1')||'[]');return Array.isArray(h)?h.filter(p=>p&&typeof p.t==='number'):[]}catch(e){return[]}
 }
 function snapshot(){
   // Solo tasas de mercado (no dependen del monto). Sin ninguna tasa no se registra el punto.
-  const pt={t:Date.now(),belo:rates.belo,binance:rates.binance,mep:rates.mep,takenos:rates.takenos};
-  if([pt.belo,pt.binance,pt.mep,pt.takenos].every(v=>v==null))return;
+  const pt={t:Date.now(),belo:rates.belo,binance:rates.binance,mep:rates.mep,takenos:rates.takenos,blue:rates.blue};
+  if([pt.belo,pt.binance,pt.mep,pt.takenos,pt.blue].every(v=>v==null))return;
   const h=readHistory().filter(p=>p.t>=pt.t-HIST_WIN);
   const last=h[h.length-1];
   if(last&&pt.t-last.t<HIST_SPACING)h[h.length-1]=pt; else h.push(pt);
@@ -794,7 +803,8 @@ let chart=null;
 function renderChart(){
   // Se guardan todas las tasas; solo se grafican las de billeteras seleccionadas (MEP = Santander)
   const series=[['Belo','belo','hsl(45,93%,58%)','belo'],['Binance P2P','binance','hsl(38,92%,50%)','binance'],
-    ['MEP','mep','hsl(217,91%,60%)','santander'],['Takenos','takenos','hsl(150,65%,45%)','takenos']].filter(s=>enabled[s[3]]);
+    ['MEP','mep','hsl(217,91%,60%)','santander'],['Takenos','takenos','hsl(150,65%,45%)','takenos'],
+    ['Dólar Blue','blue','hsl(199,89%,48%)','blue']].filter(s=>enabled[s[3]]);
   if(chart){chart.destroy();chart=null;}
   document.getElementById('histSection').style.display=series.length?'':'none';
   if(!series.length)return;

@@ -117,8 +117,9 @@ export function useCommissionData() {
         binance: lr?.binance ?? null,
         mep: lr?.mep ?? null,
         takenos: lr?.takenos ?? null,
+        blue: lr?.blue ?? null,
       };
-      if (point.belo == null && point.binance == null && point.mep == null && point.takenos == null) return;
+      if (point.belo == null && point.binance == null && point.mep == null && point.takenos == null && point.blue == null) return;
       appendHistory(point); // conserva los últimos 60 días
     } catch { /* noop */ }
   }, []);
@@ -313,6 +314,7 @@ export function useCommissionData() {
     if (fetchFailed) return "No se pudieron cargar las tasas en vivo.";
     if (!lastRefresh) return null;
     const missing = missingRates(marketConfig, liveRates, enabledWallets);
+    if (enabledWallets.blue && liveRates?.blue == null) missing.push("Dólar Blue");
     return missing.length ? `No se pudo obtener la tasa en vivo de: ${missing.join(", ")}.` : null;
   }, [fetchFailed, lastRefresh, marketConfig, liveRates, enabledWallets]);
 
@@ -323,5 +325,7 @@ export function useCommissionData() {
     enabledWallets, setWalletEnabled,
     binanceP2p: liveRates?.binance ?? null,
     mep: liveRates?.mep ?? null,
+    blue: liveRates?.blue ?? null,
+    blueSource: liveRates?.blueSource ?? null,
   };
 }

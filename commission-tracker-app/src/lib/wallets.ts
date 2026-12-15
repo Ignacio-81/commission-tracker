@@ -4,7 +4,7 @@
 // Sin dependencias de React: lo usan la web y el optimizador v2.
 import type { FeeKey } from "./marketConfig";
 
-export type SelectableWallet = "astropay" | "belo" | "takenos" | "santander" | "binance";
+export type SelectableWallet = "astropay" | "belo" | "takenos" | "santander" | "binance" | "blue";
 export type EnabledWallets = Record<SelectableWallet, boolean>;
 
 export const SELECTABLE_WALLETS: { id: SelectableWallet; label: string; tone: string }[] = [
@@ -13,10 +13,11 @@ export const SELECTABLE_WALLETS: { id: SelectableWallet; label: string; tone: st
   { id: "takenos", label: "Takenos", tone: "var(--takenos)" },
   { id: "santander", label: "Santander", tone: "var(--santander)" },
   { id: "binance", label: "Binance P2P", tone: "38 92% 50%" },
+  { id: "blue", label: "Dólar Blue", tone: "var(--blue)" },
 ];
 
 export const ALL_ENABLED: EnabledWallets = {
-  astropay: true, belo: true, takenos: true, santander: true, binance: true,
+  astropay: true, belo: true, takenos: true, santander: true, binance: true, blue: true,
 };
 
 const STORAGE_KEY = "enabledWallets.v1";

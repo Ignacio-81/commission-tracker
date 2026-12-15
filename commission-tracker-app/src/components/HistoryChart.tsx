@@ -12,6 +12,7 @@ const SERIES: { key: keyof ChartRow; name: string; color: string; wallet: Select
   { key: "binance", name: "Binance P2P", color: "hsl(38 92% 50%)", wallet: "binance" },
   { key: "mep", name: "MEP", color: "hsl(217 91% 60%)", wallet: "santander" },
   { key: "takenos", name: "Takenos", color: "hsl(150 65% 45%)", wallet: "takenos" },
+  { key: "blue", name: "Dólar Blue", color: "hsl(199 89% 48%)", wallet: "blue" },
 ];
 
 /** ¿Hay alguna serie del histórico para las billeteras seleccionadas? */

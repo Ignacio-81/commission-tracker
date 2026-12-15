@@ -14,7 +14,7 @@ const MIN_SPACING_MS = 4 * 60 * 1000;
 /** Red de seguridad por si algo dispara snapshots en ráfaga. */
 const HARD_MAX = 20000;
 
-export const SERIES_KEYS = ["belo", "binance", "mep", "takenos"] as const;
+export const SERIES_KEYS = ["belo", "binance", "mep", "takenos", "blue"] as const;
 export type SeriesKey = (typeof SERIES_KEYS)[number];
 
 export interface HistoryPoint {
@@ -23,6 +23,7 @@ export interface HistoryPoint {
   binance?: number | null;
   mep?: number | null;
   takenos?: number | null;
+  blue?: number | null;
 }
 
 export function readHistory(): HistoryPoint[] {
@@ -58,6 +59,7 @@ export interface ChartRow {
   binance: number | null;
   mep: number | null;
   takenos: number | null;
+  blue: number | null;
 }
 
 const MIN = 60 * 1000;
@@ -83,7 +85,10 @@ export function chartHistory(now = Date.now(), maxPoints = 400): { rows: ChartRo
     const key = Math.floor((p.t + OFFSET) / bucketMs) * bucketMs - OFFSET;
     let b = acc.get(key);
     if (!b) {
-      b = { sum: { belo: 0, binance: 0, mep: 0, takenos: 0 }, n: { belo: 0, binance: 0, mep: 0, takenos: 0 } };
+      b = {
+        sum: { belo: 0, binance: 0, mep: 0, takenos: 0, blue: 0 },
+        n: { belo: 0, binance: 0, mep: 0, takenos: 0, blue: 0 },
+      };
       acc.set(key, b);
     }
     for (const k of SERIES_KEYS) {
@@ -94,7 +99,7 @@ export function chartHistory(now = Date.now(), maxPoints = 400): { rows: ChartRo
 
   const rows: ChartRow[] = [];
   for (const [t, b] of [...acc.entries()].sort((a, z) => a[0] - z[0])) {
-    const row: ChartRow = { t, belo: null, binance: null, mep: null, takenos: null };
+    const row: ChartRow = { t, belo: null, binance: null, mep: null, takenos: null, blue: null };
     for (const k of SERIES_KEYS) row[k] = b.n[k] ? round2(b.sum[k] / b.n[k]) : null;
     // Puntos viejos que solo tenían la "mejor ruta" (ya no se grafica) quedarían vacíos.
     if (SERIES_KEYS.some((k) => row[k] != null)) rows.push(row);

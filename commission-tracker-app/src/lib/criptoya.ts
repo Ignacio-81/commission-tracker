@@ -13,6 +13,8 @@ export interface LiveRates {
   grabrfi: number | null;    // = MEP
   santander: number | null;  // = MEP
   takenos: number | null;    // TiendaCrypto USDT/ARS totalBid; fallback a dólar cripto, luego MEP
+  blue: number | null;       // Dólar Blue (bid) vía CriptoYa; fallback a dolarapi.com
+  blueSource: string | null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,6 +47,18 @@ export async function fetchLiveRates(): Promise<LiveRates> {
   const cripto = dolarCripto?.compra ?? null;
   const tiendaCryptoRate = tiendacrypto?.totalBid ?? tiendacrypto?.bid ?? null;
 
+  // Dólar Blue (bid): ya viene en /api/dolar sin peticiones extra; si falta, fallback a dolarapi.com.
+  const criptoYaBlue = typeof dolar?.blue?.bid === "number" && dolar.blue.bid > 0 ? dolar.blue.bid : null;
+  let blue: number | null = criptoYaBlue;
+  let blueSource: string | null = criptoYaBlue != null ? "CriptoYa (bid)" : null;
+  if (blue == null) {
+    const dolarBlue = await fetchJSON("https://dolarapi.com/v1/dolares/blue").catch(() => null);
+    if (typeof dolarBlue?.compra === "number" && dolarBlue.compra > 0) {
+      blue = dolarBlue.compra;
+      blueSource = "DolarApi (compra)";
+    }
+  }
+
   return {
     mep,
     ccl,
@@ -56,5 +70,7 @@ export async function fetchLiveRates(): Promise<LiveRates> {
     grabrfi: mep,
     santander: mep,
     takenos: tiendaCryptoRate ?? cripto ?? mep,
+    blue,
+    blueSource,
   };
 }

@@ -20,7 +20,7 @@ export default function Index() {
     refreshData, calculateComparison,
     marketConfig, setMarketConfig, resetMarketConfig, manualKeys,
     enabledWallets, setWalletEnabled,
-    binanceP2p,
+    binanceP2p, blue, blueSource,
   } = useCommissionData();
 
   const find = (slug: string) => commissions.find((w) => w.slug === slug);
@@ -40,10 +40,11 @@ export default function Index() {
       ...fromWallet(santander),
       ...fromWallet(takenos),
       { key: "binance", name: "Binance P2P", rate: binanceP2p, source: "CriptoYa (P2P bid)", tone: "38 92% 50%" },
+      { key: "blue", name: "Dólar Blue", rate: blue, source: blueSource ?? "CriptoYa (bid)", tone: "var(--blue)" },
     ]
       .filter((c) => enabledWallets[c.key as SelectableWallet])
       .sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0));
-  }, [astropay, belo, santander, takenos, binanceP2p, enabledWallets]);
+  }, [astropay, belo, santander, takenos, binanceP2p, blue, blueSource, enabledWallets]);
 
   // Mejor conversión USD→ARS entre las tasas mostradas
   const bestRate = useMemo(() => {
@@ -108,7 +109,7 @@ export default function Index() {
         )}
 
         {rateCards.length > 0 && (
-          <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {rateCards.map((c) => (
               <ExchangeRateCard key={c.key} card={c} highlight={isBest(c.rate)} />
             ))}
